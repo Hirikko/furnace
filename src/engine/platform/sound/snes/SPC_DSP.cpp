@@ -499,20 +499,23 @@ VOICE_CLOCK( V3c )
 }
 inline void SPC_DSP::voice_output( voice_t* const v, int ch )
 {
-	// Apply left/right volume
-	int amp = (m.t_output * (int8_t) VREG(v->regs,voll + ch)) >> 7;
-	v->out [ch] = (sample_t) amp; // Furnace addition
-	
-	// Add to output total
-	m.t_main_out [ch] += amp;
-	CLAMP16( m.t_main_out [ch] );
-	
-	// Optionally add to echo total
-	if ( m.t_eon & v->vbit )
-	{
-		m.t_echo_out [ch] += amp;
-		CLAMP16( m.t_echo_out [ch] );
-	}
+  // Apply left/right volume
+  int amp = (m.t_output * (int8_t) VREG(v->regs,voll + ch)) >> 7;
+  v->out [ch] = (sample_t) amp; // Furnace addition
+
+  // Lupinho addition: ganho externo 16.16 (pós-volume da voz, pré-mix main/echo)
+  amp = (int) (((long long) amp * m.voice_gain [v - m.voices]) >> 16);
+
+  // Add to output total
+  m.t_main_out [ch] += amp;
+  CLAMP16( m.t_main_out [ch] );
+
+  // Optionally add to echo total
+  if ( m.t_eon & v->vbit )
+  {
+    m.t_echo_out [ch] += amp;
+    CLAMP16( m.t_echo_out [ch] );
+  }
 }
 VOICE_CLOCK( V4 )
 {
@@ -831,6 +834,7 @@ void SPC_DSP::init( void* ram_64k )
 {
 	m.ram = (uint8_t*) ram_64k;
 	mute_voices( 0 );
+  for ( int i = 0; i < voice_count; i++ ) m.voice_gain [i] = 65536; // Lupinho
 	disable_surround( false );
 	set_output( 0, 0 );
 	reset();

@@ -373,24 +373,31 @@ void sn76496_base_device::sound_stream_update(short* outputs, int advance)
     m_count[3] = m_period[3];
   }
 
+  // Lupinho addition: ganho externo 16.16 por canal (pós-volume do chip, pré-mix).
+  // m_volume <= 8191 e ganho <= 65536 -> produto cabe em int32; 65536 = bit-idêntico.
+  int32_t vol[4];
+  for (i = 0; i < 4; i++) {
+    vol[i] = (m_volume[i] * m_channel_gain[i]) >> 16;
+  }
+
   if (m_stereo)
   {
-    out = ((((m_stereo_mask & 0x10)!=0) && (m_output[0]!=0))? m_volume[0] : 0)
-      + ((((m_stereo_mask & 0x20)!=0) && (m_output[1]!=0))? m_volume[1] : 0)
-      + ((((m_stereo_mask & 0x40)!=0) && (m_output[2]!=0))? m_volume[2] : 0)
-      + ((((m_stereo_mask & 0x80)!=0) && (m_output[3]!=0))? m_volume[3] : 0);
+    out = ((((m_stereo_mask & 0x10)!=0) && (m_output[0]!=0))? vol[0] : 0)
+      + ((((m_stereo_mask & 0x20)!=0) && (m_output[1]!=0))? vol[1] : 0)
+      + ((((m_stereo_mask & 0x40)!=0) && (m_output[2]!=0))? vol[2] : 0)
+      + ((((m_stereo_mask & 0x80)!=0) && (m_output[3]!=0))? vol[3] : 0);
 
-    out2= ((((m_stereo_mask & 0x1)!=0) && (m_output[0]!=0))? m_volume[0] : 0)
-      + ((((m_stereo_mask & 0x2)!=0) && (m_output[1]!=0))? m_volume[1] : 0)
-      + ((((m_stereo_mask & 0x4)!=0) && (m_output[2]!=0))? m_volume[2] : 0)
-      + ((((m_stereo_mask & 0x8)!=0) && (m_output[3]!=0))? m_volume[3] : 0);
+    out2= ((((m_stereo_mask & 0x1)!=0) && (m_output[0]!=0))? vol[0] : 0)
+      + ((((m_stereo_mask & 0x2)!=0) && (m_output[1]!=0))? vol[1] : 0)
+      + ((((m_stereo_mask & 0x4)!=0) && (m_output[2]!=0))? vol[2] : 0)
+      + ((((m_stereo_mask & 0x8)!=0) && (m_output[3]!=0))? vol[3] : 0);
   }
   else
   {
-    out= ((m_output[0]!=0)? m_volume[0]:0)
-      +((m_output[1]!=0)? m_volume[1]:0)
-      +((m_output[2]!=0)? m_volume[2]:0)
-      +((m_output[3]!=0)? m_volume[3]:0);
+    out= ((m_output[0]!=0)? vol[0]:0)
+      +((m_output[1]!=0)? vol[1]:0)
+      +((m_output[2]!=0)? vol[2]:0)
+      +((m_output[3]!=0)? vol[3]:0);
   }
 
   if (m_negate) { out = -out; out2 = -out2; }

@@ -484,6 +484,13 @@ void DivPlatformSMS::muteChannel(int ch, bool mute) {
   if (chan[ch].active) chan[ch].writeVol=true;
 }
 
+// Lupinho: ganho externo por canal (16.16; 65536 = integral) — caminho MAME (sn76496)
+void DivPlatformSMS::setChannelGain(int ch, unsigned int gain) {
+  if (ch<0 || ch>=4) return;
+  chanGain[ch]=gain;
+  if (sn!=NULL) sn->set_channel_gain(ch,(int)gain);
+}
+
 void DivPlatformSMS::forceIns() {
   for (int i=0; i<4; i++) {
     if (chan[i].active) {
@@ -548,6 +555,7 @@ void DivPlatformSMS::reset() {
     softReset();
   }
   sn->device_start();
+  for (int i=0; i<4; i++) sn->set_channel_gain(i,(int)chanGain[i]); // Lupinho: reaplica mixer externo
   YMPSG_Init(&sn_nuked,isRealSN,12,isRealSN?13:15,isRealSN?16383:32767);
   snNoiseMode=3;
   rWrite(0,0xe7);

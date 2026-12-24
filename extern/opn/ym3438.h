@@ -58,6 +58,9 @@ typedef struct
     Bit32u cycles;
     Bit32u channel;
     Bit16s mol, mor;
+    /* Lupinho: ganho externo por canal FM (16.16, 65536 = integral) */
+    Bit32u channel_gain[6];
+    Bit32u ch_lock_gain;
     /* IO */
     Bit16u write_data;
     Bit8u write_a;
@@ -204,6 +207,8 @@ void OPN2_Reset(ym3438_t *chip);
 void OPN2_SetChipType(ym3438_t *chip, Bit32u type);
 void OPN2_SetMSW(ym3438_t *chip, Bit32u msw);
 void OPN2_Clock(ym3438_t *chip, Bit16s *buffer);
+/* Lupinho: ganho externo por canal FM (0..65536; 65536 = integral) */
+void OPN2_SetChannelGain(ym3438_t *chip, Bit32u channel, Bit32u gain);
 void OPN2_Write(ym3438_t *chip, Bit32u port, Bit8u data);
 void OPN2_SetTestPin(ym3438_t *chip, Bit32u value);
 Bit32u OPN2_ReadTestPin(ym3438_t *chip);

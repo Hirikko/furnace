@@ -706,6 +706,13 @@ void DivPlatformSNES::muteChannel(int ch, bool mute) {
   chan[ch].shallWriteVol=true;
 }
 
+// Lupinho: ganho externo por canal (16.16; 65536 = integral)
+void DivPlatformSNES::setChannelGain(int ch, unsigned int gain) {
+  if (ch<0 || ch>=8) return;
+  chanGain[ch]=gain;
+  dsp.set_voice_gain(ch,(int)gain);
+}
+
 void DivPlatformSNES::forceIns() {
   for (int i=0; i<8; i++) {
     chan[i].insChanged=true;
@@ -867,6 +874,7 @@ void DivPlatformSNES::reset() {
   dsp.init(sampleMem);
   dsp.set_output(NULL,0);
   dsp.setupInterpolation(!interpolationOff);
+  for (int i=0; i<8; i++) dsp.set_voice_gain(i,(int)chanGain[i]); // Lupinho
 
   memset(regPool,0,128);
   // this can't be 0 or channel 1 won't play
@@ -1160,6 +1168,7 @@ void DivPlatformSNES::quit() {
 DivPlatformSNES::DivPlatformSNES() {
   sampleOff=new unsigned int[32768];
   sampleLoaded=new bool[32768];
+  for (int i=0; i<8; i++) chanGain[i]=65536; // Lupinho
 }
 
 DivPlatformSNES::~DivPlatformSNES() {

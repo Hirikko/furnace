@@ -86,6 +86,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
     int interruptSimCycles;
   
     unsigned char dacVolTable[128];
+    unsigned int chanGain[10]; // Lupinho: cache do ganho externo por canal
   
     friend void putDispatchChip(void*,int);
     friend void putDispatchChan(void*,int,int);
@@ -116,6 +117,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
     void forceIns();
     void tick(bool sysTick=true);
     void muteChannel(int ch, bool mute);
+    void setChannelGain(int ch, unsigned int gain) override; // Lupinho
     int getOutputCount();
     void setYMFM(unsigned char use);
     bool keyOffAffectsArp(int ch);

@@ -1716,6 +1716,16 @@ float DivPlatformGenesis::getPostAmp() {
   return 2.0f;
 }
 
+// Lupinho: ganho externo por canal (16.16). FM 0-5 → core Nuked OPN2 (ativo por padrão).
+// PSG é o dispatch SMS (já patchado); DAC tratado à parte.
+void DivPlatformGenesis::setChannelGain(int ch, unsigned int gain) {
+  if (ch<0 || ch>=10) return;
+  chanGain[ch]=gain;
+  if (ch<6) {
+    OPN2_SetChannelGain(&fm,ch,gain);
+  }
+}
+
 void DivPlatformGenesis::softReset() {
   // reset OPN
   for (int i=0; i<3; i++) { // set SL and RR to highest
@@ -1792,6 +1802,7 @@ void DivPlatformGenesis::reset() {
     fm_ymfm->reset();
   }
   OPN2_Reset(&fm);
+  for (int i=0; i<6; i++) OPN2_SetChannelGain(&fm,i,chanGain[i]); // Lupinho
   switch (chipType) {
     case 1: // YM2612
       OPN2_SetChipType(&fm,ym3438_mode_ym2612);
@@ -1972,6 +1983,7 @@ int DivPlatformGenesis::init(DivEngine* p, int channels, int sugRate, const DivC
   for (int i=0; i<10; i++) {
     isMuted[i]=false;
     oscBuf[i]=new DivDispatchOscBuffer;
+    chanGain[i]=65536; // Lupinho
   }
   fm_ymfm=NULL;
   setFlags(flags);

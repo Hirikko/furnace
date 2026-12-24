@@ -54,6 +54,10 @@ public:
 	enum { voice_count = 8 };
 	void mute_voices( int mask );
 
+	// Lupinho addition: ganho externo por voz (16.16, 65536 = integral).
+	// Aplicado após o volume da voz, antes do mix main/echo. Não-destrutivo (sem KOFF).
+	void set_voice_gain( int voice, int gain );
+
 // State
 	
 	// Resets DSP and uses supplied values to initialize registers
@@ -191,6 +195,7 @@ private:
 		// non-emulation state
 		uint8_t* ram;   // 64K shared RAM between DSP and SMP
 		int mute_mask;
+    int voice_gain [voice_count]; // Lupinho addition: ganhos externos 16.16
 		sample_t* out;
 		sample_t* out_end;
 		sample_t* out_begin;
@@ -286,6 +291,15 @@ inline void SPC_DSP::write( int addr, int data )
 }
 
 inline void SPC_DSP::mute_voices( int mask ) { m.mute_mask = mask; }
+
+// Lupinho addition
+inline void SPC_DSP::set_voice_gain( int voice, int gain )
+{
+	if ( (unsigned) voice >= voice_count ) return;
+	if ( gain < 0 ) gain = 0;
+	if ( gain > 65536 ) gain = 65536;
+	m.voice_gain [voice] = gain;
+}
 
 inline bool SPC_DSP::check_kon()
 {

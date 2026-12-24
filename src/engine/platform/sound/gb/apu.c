@@ -212,6 +212,9 @@ static void render(GB_gameboy_t *gb)
             }
         }
 
+        /* Lupinho: ganho externo por canal (16.16, 65536 = integral) */
+        multiplier *= gb->apu_output.channel_gain[i] / 65536.0;
+
         if (likely(gb->apu_output.last_update[i] == 0)) {
             output.left += gb->apu_output.current_sample[i].left * multiplier;
             output.right += gb->apu_output.current_sample[i].right * multiplier;
@@ -1484,4 +1487,12 @@ void GB_apu_update_cycles_per_sample(GB_gameboy_t *gb)
 void GB_set_interference_volume(GB_gameboy_t *gb, double volume)
 {
     gb->apu_output.interference_volume = volume;
+}
+
+/* Lupinho: ganho externo por canal (0..65536) */
+void GB_set_channel_gain(GB_gameboy_t *gb, unsigned index, uint32_t gain)
+{
+    if (index >= GB_N_CHANNELS) return;
+    if (gain > 65536) gain = 65536;
+    gb->apu_output.channel_gain[index] = gain;
 }

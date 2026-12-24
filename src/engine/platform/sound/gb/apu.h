@@ -165,6 +165,7 @@ typedef struct {
     GB_sample_callback_t sample_callback;
 
     GB_sample_t final_sample;
+    uint32_t channel_gain[GB_N_CHANNELS]; /* Lupinho: ganho externo 16.16 por canal */
     
     bool rate_set_in_clocks;
     double interference_volume;
@@ -175,6 +176,8 @@ void GB_set_sample_rate(GB_gameboy_t *gb, unsigned sample_rate);
 void GB_set_sample_rate_by_clocks(GB_gameboy_t *gb, double cycles_per_sample); /* Cycles are in 8MHz units */
 void GB_set_highpass_filter_mode(GB_gameboy_t *gb, GB_highpass_mode_t mode);
 void GB_set_interference_volume(GB_gameboy_t *gb, double volume);
+/* Lupinho: ganho externo por canal (0..65536; 65536 = integral) */
+void GB_set_channel_gain(GB_gameboy_t *gb, unsigned index, uint32_t gain);
 void GB_apu_set_sample_callback(GB_gameboy_t *gb, GB_sample_callback_t callback);
 
 bool GB_apu_is_DAC_enabled(GB_gameboy_t *gb, unsigned index);

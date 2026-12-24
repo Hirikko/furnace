@@ -1010,6 +1010,7 @@ static void OPN2_ChOutput(ym3438_t *chip)
         }
         chip->ch_lock_l = chip->pan_l[channel];
         chip->ch_lock_r = chip->pan_r[channel];
+        chip->ch_lock_gain = chip->channel_gain[channel]; /* Lupinho */
     }
     /* Ch 6 */
     if (((cycles >> 2) == 1 && chip->dacen) || test_dac)
@@ -1023,6 +1024,8 @@ static void OPN2_ChOutput(ym3438_t *chip)
     else
     {
         out = chip->ch_lock;
+        /* Lupinho: ganho externo do canal FM atual (pré-ladder/pan) */
+        out = (Bit16s)(((Bit32s)out * (Bit32s)chip->ch_lock_gain) >> 16);
     }
     chip->mol = 0;
     chip->mor = 0;
@@ -1245,7 +1248,9 @@ void OPN2_Reset(ym3438_t *chip)
     {
         chip->pan_l[i] = 1;
         chip->pan_r[i] = 1;
+        chip->channel_gain[i] = 65536; /* Lupinho */
     }
+    chip->ch_lock_gain = 65536; /* Lupinho */
 }
 
 void OPN2_SetChipType(ym3438_t *chip, Bit32u type)
@@ -1256,6 +1261,14 @@ void OPN2_SetChipType(ym3438_t *chip, Bit32u type)
 void OPN2_SetMSW(ym3438_t *chip, Bit32u msw)
 {
     chip->msw = msw;
+}
+
+/* Lupinho: ganho externo por canal FM (0..65536) */
+void OPN2_SetChannelGain(ym3438_t *chip, Bit32u channel, Bit32u gain)
+{
+    if (channel >= 6) return;
+    if (gain > 65536) gain = 65536;
+    chip->channel_gain[channel] = gain;
 }
 
 void OPN2_Clock(ym3438_t *chip, Bit16s *buffer)

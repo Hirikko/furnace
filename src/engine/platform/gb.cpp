@@ -404,6 +404,13 @@ void DivPlatformGB::muteChannel(int ch, bool mute) {
   rWrite(0x25,procMute());
 }
 
+// Lupinho: ganho externo por canal (16.16; 65536 = integral) — core SameBoy
+void DivPlatformGB::setChannelGain(int ch, unsigned int gain) {
+  if (ch<0 || ch>=4) return;
+  chanGain[ch]=gain;
+  if (gb!=NULL) GB_set_channel_gain(gb,ch,gain);
+}
+
 int DivPlatformGB::dispatch(DivCommand c) {
   switch (c.cmd) {
     case DIV_CMD_NOTE_ON: {
@@ -686,6 +693,7 @@ void DivPlatformGB::reset() {
   gb->model=model;
   GB_apu_init(gb);
   GB_set_sample_rate(gb,rate);
+  for (int i=0; i<4; i++) GB_set_channel_gain(gb,i,chanGain[i]); // Lupinho
   // enable all channels
   immWrite(0x10,0);
   immWrite(0x26,0x8f);

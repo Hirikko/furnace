@@ -97,6 +97,8 @@ class DivPlatformGB: public DivDispatch {
     void forceIns();
     void tick(bool sysTick=true);
     void muteChannel(int ch, bool mute);
+    void setChannelGain(int ch, unsigned int gain) override; // Lupinho
+    unsigned int chanGain[4]={65536,65536,65536,65536}; // Lupinho: cache do ganho externo
     int getPortaFloor(int ch);
     int getOutputCount();
     bool getDCOffRequired();

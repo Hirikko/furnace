@@ -38,6 +38,7 @@ class DivPlatformMMC5: public DivDispatch {
   Channel chan[5];
   DivDispatchOscBuffer* oscBuf[3];
   bool isMuted[5];
+  unsigned int chanGain[3]; // Lupinho: cache do ganho externo por canal
   struct QueuedWrite {
       unsigned short addr;
       unsigned char val;
@@ -79,6 +80,7 @@ class DivPlatformMMC5: public DivDispatch {
     void poke(unsigned int addr, unsigned short val);
     void poke(std::vector<DivRegWrite>& wlist);
     const char** getRegisterSheet();
+    void setChannelGain(int ch, unsigned int gain) override; // Lupinho
     int init(DivEngine* parent, int channels, int sugRate, const DivConfig& flags);
     void quit();
     ~DivPlatformMMC5();

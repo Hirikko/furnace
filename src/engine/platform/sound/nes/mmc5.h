@@ -57,6 +57,7 @@ struct _mmc5 {
   int timestamp;
   int lastSample;
   BYTE muted[3];
+  uint32_t channelGain[3]; /* Lupinho: ganho externo 16.16 por canal */
 
   blip_buffer_t* bb;
   DivDispatchOscBuffer* oscBuf[5];

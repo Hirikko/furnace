@@ -19,6 +19,14 @@ public:
 	inline int32_t get_channel_output(int ch) {
 		return ((m_output[ch]!=0)?m_volume[ch]:0);
 	}
+	// Lupinho addition: ganho externo por canal (16.16, 65536 = integral).
+	// Aplicado no somatório de sound_stream_update; não altera m_volume (registradores).
+	inline void set_channel_gain(int ch, int gain) {
+		if ((unsigned)ch>=4) return;
+		if (gain<0) gain=0;
+		if (gain>65536) gain=65536;
+		m_channel_gain[ch]=gain;
+	}
 	//DECLARE_READ_LINE_MEMBER( ready_r ) { return m_ready_state ? 1 : 0; }
 
 	sn76496_base_device(
@@ -68,6 +76,7 @@ public: // SORRY....
 	int32_t           m_register[8];      // registers
 	int32_t           m_last_register;    // last register written
 	int32_t           m_volume[4];        // db volume of voice 0-2 and noise
+	int32_t           m_channel_gain[4]={65536,65536,65536,65536}; // Lupinho: ganho externo 16.16
 	uint32_t          m_RNG;              // noise generator LFSR
 	int32_t           m_stereo_mask;      // the stereo output mask
 	int32_t           m_period[4];        // Length of 1/2 of waveform

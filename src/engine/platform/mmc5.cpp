@@ -337,6 +337,13 @@ void DivPlatformMMC5::muteChannel(int ch, bool mute) {
   mmc5->muted[ch]=mute;
 }
 
+// Lupinho: ganho externo por canal (16.16; 65536 = integral) — 2 pulse + PCM
+void DivPlatformMMC5::setChannelGain(int ch, unsigned int gain) {
+  if (ch<0 || ch>=3) return;
+  chanGain[ch]=gain;
+  if (mmc5!=NULL) mmc5->channelGain[ch]=gain>65536?65536:gain;
+}
+
 void DivPlatformMMC5::forceIns() {
   for (int i=0; i<3; i++) {
     chan[i].insChanged=true;
@@ -392,6 +399,7 @@ void DivPlatformMMC5::reset() {
   dacSample=-1;
 
   map_init_MMC5(mmc5);
+  for (int i=0; i<3; i++) mmc5->channelGain[i]=chanGain[i]; // Lupinho
   memset(regPool,0,128);
 
   mmc5->muted[0]=isMuted[0];
@@ -466,6 +474,7 @@ int DivPlatformMMC5::init(DivEngine* p, int channels, int sugRate, const DivConf
   for (int i=0; i<3; i++) {
     isMuted[i]=false;
     oscBuf[i]=new DivDispatchOscBuffer;
+    chanGain[i]=65536; // Lupinho
     //mmc5->muted[i]=false; // TODO
   }
   setFlags(flags);

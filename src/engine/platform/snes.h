@@ -100,6 +100,7 @@ class DivPlatformSNES: public DivDispatch {
   DivMemoryComposition memCompo;
   unsigned char regPool[0x80];
   SPC_DSP dsp;
+  unsigned int chanGain[8]; // Lupinho: cache do ganho externo 16.16 por canal
   friend void putDispatchChan(void*,int,int);
 
   public:
@@ -118,6 +119,7 @@ class DivPlatformSNES: public DivDispatch {
     void forceIns();
     void tick(bool sysTick=true);
     void muteChannel(int ch, bool mute);
+    void setChannelGain(int ch, unsigned int gain); // Lupinho
     int getOutputCount();
     bool hasSoftPan(int ch);
     void notifyInsChange(int ins);

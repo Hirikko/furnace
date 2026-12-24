@@ -29,6 +29,8 @@ BYTE prg_ram_mode;
 void map_init_MMC5(struct _mmc5* mmc5) {
   memset(mmc5,0,sizeof(struct _mmc5));
 
+  for (int i=0; i<3; i++) mmc5->channelGain[i]=65536; /* Lupinho */
+
   mmc5->S3.frequency = 1;
   mmc5->S4.frequency = 1;
   mmc5->S3.length.enabled = 0;
@@ -120,12 +122,12 @@ void extcl_apu_tick_MMC5(struct _mmc5* mmc5, int len) {
   int rem=len-mmc5->timestamp;
   if (rem>1) {
     // output now just in case
-    int sample=mmc5->muted[0]?0:(mmc5->S3.output*10);
+    int sample=mmc5->muted[0]?0:((mmc5->S3.output*10*(int)mmc5->channelGain[0])>>16);
     if (!mmc5->muted[1]) {
-      sample+=mmc5->S4.output*10;
+      sample+=(mmc5->S4.output*10*(int)mmc5->channelGain[1])>>16;
     }
     if (!mmc5->muted[2]) {
-      sample+=mmc5->pcm.output*2;
+      sample+=(mmc5->pcm.output*2*(int)mmc5->channelGain[2])>>16;
     }
     if (sample!=mmc5->lastSample) {  
       blip_add_delta(mmc5->bb,mmc5->timestamp,sample-mmc5->lastSample);
@@ -164,12 +166,12 @@ void extcl_apu_tick_MMC5(struct _mmc5* mmc5, int len) {
 
     // output sample
     mmc5->timestamp=postTS;
-    int sample=mmc5->muted[0]?0:(mmc5->S3.output*10);
+    int sample=mmc5->muted[0]?0:((mmc5->S3.output*10*(int)mmc5->channelGain[0])>>16);
     if (!mmc5->muted[1]) {
-      sample+=mmc5->S4.output*10;
+      sample+=(mmc5->S4.output*10*(int)mmc5->channelGain[1])>>16;
     }
     if (!mmc5->muted[2]) {
-      sample+=mmc5->pcm.output*2;
+      sample+=(mmc5->pcm.output*2*(int)mmc5->channelGain[2])>>16;
     }
     if (sample!=mmc5->lastSample) {  
       blip_add_delta(mmc5->bb,mmc5->timestamp,sample-mmc5->lastSample);

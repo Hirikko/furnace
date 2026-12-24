@@ -56,6 +56,7 @@ class DivPlatformSMS: public DivDispatch {
   bool easyNoise;
   sn76496_base_device* sn;
   ympsg_t sn_nuked;
+  unsigned int chanGain[4]={65536,65536,65536,65536}; // Lupinho: cache do ganho externo
   struct QueuedWrite {
     unsigned short addr;
     unsigned char val;
@@ -91,6 +92,7 @@ class DivPlatformSMS: public DivDispatch {
     void forceIns();
     void tick(bool sysTick=true);
     void muteChannel(int ch, bool mute);
+    void setChannelGain(int ch, unsigned int gain) override; // Lupinho
     int getOutputCount();
     bool keyOffAffectsArp(int ch);
     bool keyOffAffectsPorta(int ch);
